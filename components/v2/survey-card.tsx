@@ -9,6 +9,8 @@ import { AddressAutocomplete, type AddressDetails } from "@/components/survey/ad
 import { getConfig, zipAllowedForState } from "@/lib/config"
 import { clientBrand } from "@/lib/brand"
 import { RecordSurveyCard } from "@/components/v2/record-survey-card"
+import { AgreementLine } from "@/components/agreement-line"
+import { SUBMIT_LABEL } from "@/lib/consent"
 
 const config = getConfig()
 
@@ -266,6 +268,7 @@ function CurrentSurveyCard({ initialAddress, outOfAreaAddress }: SurveyCardProps
           meta_event_id: eventId,
           meta_event_name: qualified ? 'Lead' : 'LeadLowIntent',
           meta_value: qualified ? score * 25 : 0,
+          tcpa_consent: true,
         }
         // Fire weighted Meta Pixel event (browser-side; CAPI is a separate later phase)
         if (typeof window !== 'undefined' && (window as { fbq?: (...args: unknown[]) => void }).fbq) {
@@ -682,13 +685,14 @@ function CurrentSurveyCard({ initialAddress, outOfAreaAddress }: SurveyCardProps
               </span>
             ) : (
               <>
-                {step === totalSteps ? "Get My Cash Offer" : "Continue"}
+                {step === totalSteps ? SUBMIT_LABEL : "Continue"}
                 {step !== totalSteps && <ArrowRight className="ml-2 h-5 w-5" />}
               </>
             )}
           </Button>
         </div>
         )}
+        {step === totalSteps && <AgreementLine companyName={brand.companyName} />}
       </div>
     </div>
   )

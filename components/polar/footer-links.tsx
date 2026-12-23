@@ -13,7 +13,7 @@ export function FooterLinks() {
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-gray-500">
             <Link href="/privacy" className="transition-colors hover:text-gray-900">Privacy Policy</Link>
             <span className="text-gray-300">|</span>
-            <Link href="/terms" className="transition-colors hover:text-gray-900">Terms of Service</Link>
+            <Link href="/terms" className="transition-colors hover:text-gray-900">Terms &amp; Conditions</Link>
             <span className="text-gray-300">|</span>
             <a href={`tel:${config.phoneHref}`} className="transition-colors hover:text-gray-900">{config.phoneDisplay}</a>
           </div>
