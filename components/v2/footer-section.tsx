@@ -46,7 +46,7 @@ export function FooterSection() {
           <p className="text-sm text-white/30">{`© ${new Date().getFullYear()} ${config.companyName}. All rights reserved.`}</p>
           <div className="flex gap-6">
             <Link href="/privacy" className="text-xs text-white/30 hover:text-white/60 transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="text-xs text-white/30 hover:text-white/60 transition-colors">Terms of Service</Link>
+            <Link href="/terms" className="text-xs text-white/30 hover:text-white/60 transition-colors">Terms &amp; Conditions</Link>
           </div>
         </div>
       </div>

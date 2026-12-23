@@ -3,6 +3,8 @@ import crypto from "crypto"
 import { calculateLeadScore, leadQuality } from "@/lib/lead-score"
 import { lookupProperty, withPriority, applyConditionRule, legacyAnswers, recordUsable, parseUsAddress, type LookupInput, type LookupResult } from "@/lib/dealmachine"
 import { sellerAnswerRule } from "@/lib/form-rules"
+import { consentFor, sealConsent } from "@/lib/consent-server"
+import { getConfig } from "@/lib/config"
 
 const BLOCKED_PHONES = ["7575893801"]
 const BLOCKED_EMAILS = ["charlesgaines99@gmail.com"]
@@ -226,6 +228,15 @@ export async function POST(request: Request) {
     const recordCheck = data.record_check === true
     delete payload.record_check
     delete payload.record_mode
+
+    // Proof of the agreement (lib/consent-server.ts): stamped here, never taken from the browser.
+    // Two-step: made on the early post (contact screen) and carried, sealed, to the complete or
+    // disqualified post, so whichever row the tracker keeps has it.
+    delete payload.consent
+    delete payload.consent_token
+    const consent = consentFor(request, ip, getConfig().companyName, data, String(data.lead_stage || "complete"))
+    if (consent) payload.consent = consent
+    const consentToken = consent && data.lead_stage === "early" ? sealConsent(consent, data.phone) : undefined
     let dm: LookupResult | null = null
     if (recordCheck) {
       // City / state / ZIP come from the address picker; when the address was typed in
@@ -399,7 +410,7 @@ export async function POST(request: Request) {
       }
     } catch {}
 
-    return NextResponse.json({ success: true, ...(dm ? { verdict: dm.verdict, dq_reason: dm.dq_reason, lead_score: payload.lead_score } : {}) })
+    return NextResponse.json({ success: true, ...(dm ? { verdict: dm.verdict, dq_reason: dm.dq_reason, lead_score: payload.lead_score } : {}), ...(consentToken ? { consent_token: consentToken } : {}) })
   } catch {
     return NextResponse.json({ success: false }, { status: 500 })
   }
